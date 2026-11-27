@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Fuel & Mileage Calculator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <div class="app-wrapper">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <i class="fas fa-gas-pump brand-icon"></i>
+                <div>
+                    <h2>FuelPulse</h2>
+                    <span>Smart Fuel System</span>
+                </div>
+                <button class="close-sidebar-btn" id="closeSidebarBtn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-section="dashboardSection">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </button>
+                <button class="nav-item" data-section="calculatorsSection">
+                    <i class="fas fa-calculator"></i> Fuel Calculators
+                </button>
+                <button class="nav-item" data-section="vehiclesSection">
+                    <i class="fas fa-car"></i> My Vehicles
+                </button>
+                <button class="nav-item" data-section="historySection">
+                    <i class="fas fa-history"></i> Trip History
+                </button>
+                <button class="nav-item" data-section="analyticsSection">
+                    <i class="fas fa-chart-line"></i> Analytics
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile-box">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <div class="user-meta">
+                        <strong id="displayUsername">User</strong>
+                        <small id="displayUserEmail">user@example.com</small>
+                    </div>
+                </div>
+                <button id="logoutBtn" class="btn btn-danger btn-block">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header Bar -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 id="pageTitle">Dashboard Overview</h1>
+                </div>
+
+                <div class="topbar-right">
+                    <button id="themeToggleBtn" class="icon-btn" title="Toggle Dark/Light Mode">
+                        <i class="fas fa-moon" id="themeIcon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- SECTION 1: DASHBOARD -->
+            <section id="dashboardSection" class="content-section active">
+                <!-- KPI Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-navy">
+                            <i class="fas fa-route"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span>Total Trips</span>
+                            <h3 id="statTotalTrips">0</h3>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon bg-green">
+                            <i class="fas fa-tachometer-alt"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span>Average Mileage</span>
+                            <h3 id="statAvgMileage">0.00 km/L</h3>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon bg-teal">
+                            <i class="fas fa-gas-pump"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span>Total Fuel Used</span>
+                            <h3 id="statTotalFuel">0.00 L</h3>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon bg-amber">
+                            <i class="fas fa-rupee-sign"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span>Total Fuel Expenses</span>
+                            <h3 id="statTotalExpense">₹0.00</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Access Calculators -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-bolt"></i> Quick Access Calculators</h2>
+                    </div>
+                    <div class="quick-actions-grid">
+                        <button class="quick-action-btn" onclick="navigateToCalculator('mileageCard')">
+                            <i class="fas fa-gauge-high"></i>
+                            <span>Mileage Calculator</span>
+                        </button>
+                        <button class="quick-action-btn" onclick="navigateToCalculator('consumptionCard')">
+                            <i class="fas fa-fill-drip"></i>
+                            <span>Fuel Consumption</span>
+                        </button>
+                        <button class="quick-action-btn" onclick="navigateToCalculator('tripCostCard')">
+                            <i class="fas fa-indian-rupee-sign"></i>
+                            <span>Trip Cost & Save</span>
+                        </button>
+                        <button class="quick-action-btn" onclick="navigateToCalculator('distanceCard')">
+                            <i class="fas fa-road"></i>
+                            <span>Max Distance</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Recent Trip History -->
+                <div class="card">
+                    <div class="card-header flex-between">
+                        <h2><i class="fas fa-clock"></i> Recent Trips</h2>
+                        <button class="btn btn-sm btn-outline" onclick="switchSection('historySection')">View All</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Route</th>
+                                    <th>Vehicle</th>
+                                    <th>Distance</th>
+                                    <th>Fuel Used</th>
+                                    <th>Cost (₹)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentTripsBody">
+                                <tr>
+                                    <td colspan="6" class="empty-state">No trips recorded yet. Use the Trip Cost Calculator to log a trip!</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: CALCULATORS -->
+            <section id="calculatorsSection" class="content-section">
+                <!-- Vehicle Selector Banner -->
+                <div class="card vehicle-selector-banner">
+                    <div class="flex-between wrap-gap">
+                        <div>
+                            <h3><i class="fas fa-car-side"></i> Auto-Fill Mileage from Saved Vehicle</h3>
+                            <p class="text-muted">Select a vehicle to automatically populate mileage in calculators below.</p>
+                        </div>
+                        <div class="selector-controls">
+                            <select id="activeVehicleSelect" class="form-control">
+                                <option value="">-- Select Saved Vehicle --</option>
+                            </select>
+                            <button class="btn btn-sm btn-outline" onclick="switchSection('vehiclesSection')">
+                                <i class="fas fa-plus"></i> Add Vehicle
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="calculators-grid">
+                    <!-- 1. Mileage Calculator -->
+                    <div class="card calc-card" id="mileageCard">
+                        <div class="card-header">
+                            <h2><i class="fas fa-gauge-high"></i> 1. Mileage Calculator</h2>
+                        </div>
+                        <form id="mileageForm" onsubmit="calculateMileage(event)" novalidate>
+                            <div class="form-group">
+                                <label for="milDistance">Distance Travelled (km)</label>
+                                <input type="number" step="any" id="milDistance" placeholder="e.g., 250" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="milFuel">Fuel Consumed (Litres)</label>
+                                <input type="number" step="any" id="milFuel" placeholder="e.g., 12.5" required>
+                            </div>
+                            <div class="btn-group">
+                                <button type="submit" class="btn btn-primary">Calculate Mileage</button>
+                                <button type="button" class="btn btn-secondary" onclick="resetCalc('mileageForm', 'mileageResult')">Reset</button>
+                            </div>
+                        </form>
+                        <div id="mileageResult" class="result-box hidden"></div>
+                    </div>
+
+                    <!-- 2. Fuel Consumption Calculator -->
+                    <div class="card calc-card" id="consumptionCard">
+                        <div class="card-header">
+                            <h2><i class="fas fa-fill-drip"></i> 2. Fuel Consumption Calculator</h2>
+                        </div>
+                        <form id="consumptionForm" onsubmit="calculateFuelConsumption(event)" novalidate>
+                            <div class="form-group">
+                                <label for="conDistance">Total Distance (km)</label>
+                                <input type="number" step="any" id="conDistance" placeholder="e.g., 400" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="conMileage">Vehicle Mileage (km/L)</label>
+                                <input type="number" step="any" id="conMileage" class="vehicle-mileage-input" placeholder="e.g., 18" required>
+                            </div>
+                            <div class="btn-group">
+                                <button type="submit" class="btn btn-primary">Calculate Fuel Needed</button>
+                                <button type="button" class="btn btn-secondary" onclick="resetCalc('consumptionForm', 'consumptionResult')">Reset</button>
+                            </div>
+                        </form>
+                        <div id="consumptionResult" class="result-box hidden"></div>
+                    </div>
+
+                    <!-- 3. Trip Cost Calculator -->
+                    <div class="card calc-card" id="tripCostCard">
+                        <div class="card-header">
+                            <h2><i class="fas fa-indian-rupee-sign"></i> 3. Trip Cost Calculator</h2>
+                        </div>
+                        <form id="tripCostForm" onsubmit="calculateTripCost(event)" novalidate>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="tripStart">Starting Location</label>
+                                    <input type="text" id="tripStart" placeholder="e.g., Chennai" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="tripEnd">Destination</label>
+                                    <input type="text" id="tripEnd" placeholder="e.g., Bengaluru" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="tripDistance">Distance (km)</label>
+                                <input type="number" step="any" id="tripDistance" placeholder="e.g., 350" required>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="tripMileage">Vehicle Mileage (km/L)</label>
+                                    <input type="number" step="any" id="tripMileage" class="vehicle-mileage-input" placeholder="e.g., 20" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="tripFuelPrice">Fuel Price (₹ / Litre)</label>
+                                    <input type="number" step="any" id="tripFuelPrice" placeholder="e.g., 102.50" required>
+                                </div>
+                            </div>
+                            <div class="btn-group">
+                                <button type="submit" class="btn btn-primary">Calculate & Save Trip</button>
+                                <button type="button" class="btn btn-secondary" onclick="resetCalc('tripCostForm', 'tripCostResult')">Reset</button>
+                            </div>
+                        </form>
+                        <div id="tripCostResult" class="result-box hidden"></div>
+                    </div>
+
+                    <!-- 4. Distance Calculator -->
+                    <div class="card calc-card" id="distanceCard">
+                        <div class="card-header">
+                            <h2><i class="fas fa-road"></i> 4. Max Distance Calculator</h2>
+                        </div>
+                        <form id="distanceForm" onsubmit="calculateMaxDistance(event)" novalidate>
+                            <div class="form-group">
+                                <label for="distFuel">Available Fuel (Litres)</label>
+                                <input type="number" step="any" id="distFuel" placeholder="e.g., 15" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="distMileage">Vehicle Mileage (km/L)</label>
+                                <input type="number" step="any" id="distMileage" class="vehicle-mileage-input" placeholder="e.g., 22" required>
+                            </div>
+                            <div class="btn-group">
+                                <button type="submit" class="btn btn-primary">Calculate Max Distance</button>
+                                <button type="button" class="btn btn-secondary" onclick="resetCalc('distanceForm', 'distanceResult')">Reset</button>
+                            </div>
+                        </form>
+                        <div id="distanceResult" class="result-box hidden"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 3: VEHICLE MANAGEMENT -->
+            <section id="vehiclesSection" class="content-section">
+                <div class="grid-two-col">
+                    <!-- Add Vehicle Form -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-plus-circle"></i> Add New Vehicle</h2>
+                        </div>
+                        <form id="vehicleForm" onsubmit="addVehicle(event)" novalidate>
+                            <div class="form-group">
+                                <label for="vehName">Vehicle Name & Model</label>
+                                <input type="text" id="vehName" placeholder="e.g., Honda City VX / Royal Enfield Classic 350" required>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="vehType">Vehicle Type</label>
+                                    <select id="vehType" required>
+                                        <option value="Car">Car</option>
+                                        <option value="Bike">Bike</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="vehFuelType">Fuel Type</label>
+                                    <select id="vehFuelType" required>
+                                        <option value="Petrol">Petrol</option>
+                                        <option value="Diesel">Diesel</option>
+                                        <option value="CNG">CNG</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="vehMileage">Average Mileage (km/L or km/kg)</label>
+                                <input type="number" step="any" id="vehMileage" placeholder="e.g., 18.5" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">
+                                <i class="fas fa-save"></i> Save Vehicle
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Saved Vehicles List -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-garage"></i> Saved Vehicles</h2>
+                        </div>
+                        <div id="vehiclesList" class="vehicles-list">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 4: TRIP HISTORY -->
+            <section id="historySection" class="content-section">
+                <div class="card">
+                    <div class="card-header flex-between wrap-gap">
+                        <h2><i class="fas fa-list-alt"></i> Complete Trip History</h2>
+                        <div class="btn-group">
+                            <button id="exportCsvBtn" class="btn btn-sm btn-primary">
+                                <i class="fas fa-file-csv"></i> Export CSV
+                            </button>
+                            <button id="clearHistoryBtn" class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash-alt"></i> Clear History
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Starting Point</th>
+                                    <th>Destination</th>
+                                    <th>Vehicle</th>
+                                    <th>Distance (km)</th>
+                                    <th>Fuel Used (L)</th>
+                                    <th>Mileage (km/L)</th>
+                                    <th>Cost (₹)</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tripHistoryBody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 5: ANALYTICS -->
+            <section id="analyticsSection" class="content-section">
+                <div class="charts-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-chart-bar"></i> Monthly Fuel Expenses (₹)</h2>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="expenseChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-chart-area"></i> Fuel Consumption per Trip (Litres)</h2>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="consumptionChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card full-width-card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-balance-scale"></i> Vehicle Mileage Comparison (km/L)</h2>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="mileageChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="script.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>
